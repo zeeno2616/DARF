@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "../lib/utils";
 import { useEffect, useState } from "react";
+import AuthButton from "./AuthButton";
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -34,10 +35,13 @@ export function Navbar() {
               </div>
             ))}
           </nav>
+          <div className="ml-auto flex items-center space-x-4">
+            <AuthButton />
+          </div>
         </div>
-      </header>
-    );
-  }
+    </header>
+  );
+}
 
   return (
     <header className="border-b">
@@ -59,7 +63,11 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
+        <div className="ml-auto flex items-center space-x-4">
+          <AuthButton />
+        </div>
       </div>
     </header>
   );
 }
+
