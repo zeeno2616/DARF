@@ -4,20 +4,52 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { User } from '@supabase/supabase-js';
+import { User, AuthChangeEvent, Session } from '@supabase/supabase-js';
 
 export default function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-    });
+    const getOrCreateProfile = async (session: Session) => {
+      try {
+        const response = await fetch('/api/user/profile', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+        });
 
-    // Check for initial session on component mount
+        if (!response.ok) {
+          throw new Error('Failed to get or create profile.');
+        }
+
+        const profile = await response.json();
+        console.log('User profile from backend:', profile);
+
+      } catch (error) {
+        console.error('Error handling user profile:', error);
+      }
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event: AuthChangeEvent, session: Session | null) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+
+        // If this is a sign-in event, ensure the user profile exists in our public table.
+        if (_event === 'SIGNED_IN' && session) {
+          getOrCreateProfile(session);
+        }
+      }
+    );
+
+    // Check for initial session on component mount and ensure profile exists
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
+      if (session) {
+        getOrCreateProfile(session);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -48,3 +80,4 @@ export default function AuthButton() {
 
   return <Button onClick={handleLogin}>Login with Discord</Button>;
 }
+
