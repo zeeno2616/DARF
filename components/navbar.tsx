@@ -18,7 +18,6 @@ export function Navbar() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
 
-  // Only show the navbar after client-side hydration
   useEffect(() => {
     setMounted(true);
   }, []);

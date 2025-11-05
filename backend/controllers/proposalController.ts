@@ -41,7 +41,6 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
   const { proposal_id } = req.params;
   const { user_id, vote } = req.body;
 
-  // Step 1: Insert the vote to ensure the user can't vote twice.
   const { error: voteError } = await supabase
     .from('votes')
     .insert([{ proposal_id, user_id, vote }]);
@@ -55,9 +54,7 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  // Step 2: If it was a positive vote, increment the counter and check for promotion.
   if (vote) {
-    // Call the database function to increment the vote_count.
     const { error: rpcError } = await supabase.rpc('increment_vote_count', {
       proposal_row_id: proposal_id,
     });
@@ -67,7 +64,6 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // Get the updated proposal to check the new vote count.
     const { data: proposal, error: proposalError } = await supabase
       .from('proposals')
       .select('title, description, creator_id, vote_count, minimum_votes_required')
@@ -79,7 +75,6 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // Step 3: If vote count meets the threshold, create a new project.
     if (proposal.vote_count >= proposal.minimum_votes_required) {
       const { data: newProject, error: createProjectError } = await supabase
         .from('projects')
@@ -92,7 +87,6 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
         return;
       }
 
-      // Step 4: Update the proposal status to 'approved' and link the new project_id.
       const { error: updateProposalError } = await supabase
         .from('proposals')
         .update({ status: 'approved', project_id: newProject.id })
@@ -108,7 +102,6 @@ export const addVote = async (req: Request, res: Response): Promise<void> => {
     }
   }
 
-  // If the vote was 'no' or the threshold was not met.
   res.status(200).json({ message: 'Vote recorded successfully.' });
 };
 

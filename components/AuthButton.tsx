@@ -1,4 +1,3 @@
-// components/AuthButton.tsx
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -37,14 +36,12 @@ export default function AuthButton() {
         const currentUser = session?.user ?? null;
         setUser(currentUser);
 
-        // If this is a sign-in event, ensure the user profile exists in our public table.
         if (_event === 'SIGNED_IN' && session) {
           getOrCreateProfile(session);
         }
       }
     );
 
-    // Check for initial session on component mount and ensure profile exists
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session) {

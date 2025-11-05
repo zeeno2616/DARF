@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { ThumbsUp } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
-// Define a type for our proposal data from the API
 interface Proposal {
   id: string;
   title: string;
@@ -47,7 +46,6 @@ export default function ProposalsPage() {
   }, []);
 
   const handleVote = async (proposalId: string) => {
-    // This is our placeholder user ID for voting.
     const user_id = "123e4567-e89b-12d3-a456-426614174000";
 
     try {
@@ -58,7 +56,7 @@ export default function ProposalsPage() {
         },
         body: JSON.stringify({
           user_id,
-          vote: true, // Always voting 'yes' in this UI
+          vote: true,
         }),
       });
 
@@ -67,15 +65,13 @@ export default function ProposalsPage() {
         throw new Error(errorData.error || "Failed to cast vote");
       }
 
-      // Add the proposal to the set of voted proposals to disable the button
       setVotedProposals(new Set(votedProposals).add(proposalId));
 
-      // Refresh the proposals to show updated vote counts and remove the approved proposal
       fetchProposals();
 
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(`Error: ${err.message}`); // Simple alert for error feedback
+        alert(`Error: ${err.message}`);
       } else {
         alert("An unknown error occurred");
       }

@@ -17,7 +17,6 @@ export const protect = async (req: AuthenticatedRequest, res: Response, next: Ne
 
   const token = authHeader.split(' ')[1];
 
-  // Validate the token with Supabase
   const { data: { user }, error } = await supabase.auth.getUser(token);
 
   if (error) {
@@ -25,7 +24,6 @@ export const protect = async (req: AuthenticatedRequest, res: Response, next: Ne
     return;
   }
 
-  // Attach the user to the request object
   req.user = user;
   next();
 };
