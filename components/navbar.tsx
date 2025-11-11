@@ -16,36 +16,12 @@ const navItems = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <header className="border-b">
-        <div className="container mx-auto flex h-16 items-center px-4">
-          <div className="font-bold text-xl mr-6">DARF</div>
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            {navItems.map((item) => (
-              <div key={item.href} className="text-foreground/60">
-                {item.name}
-              </div>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center space-x-4">
-            <AuthButton />
-          </div>
-        </div>
-    </header>
-  );
-}
-
+  // The new navbar will be a sticky glassmorphism header
   return (
-    <header className="border-b">
+    <header className="sticky top-0 z-50 w-full border-b border-purple-400/20 bg-black/30 backdrop-blur-lg">
       <div className="container mx-auto flex h-16 items-center px-4">
-        <Link href="/" className="font-bold text-xl mr-6">
+        <Link href="/" className="mr-6 text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
           DARF
         </Link>
         <nav className="flex items-center space-x-6 text-sm font-medium">
@@ -54,8 +30,8 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "transition-colors hover:text-foreground/80",
-                pathname === item.href ? "text-foreground font-semibold" : "text-foreground/60"
+                "transition-colors hover:text-white",
+                pathname === item.href ? "text-white font-semibold" : "text-gray-400"
               )}
             >
               {item.name}

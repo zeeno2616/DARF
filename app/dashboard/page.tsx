@@ -50,10 +50,12 @@ const fundedProjects = [
 
 export default function DashboardPage() {
   return (
-    <div className="container mx-auto px-4 py-12 max-w-4xl">
+    <div className="container mx-auto px-4 py-12 max-w-4xl text-white">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Funded Projects Dashboard</h1>
-        <Button asChild variant="outline" size="sm" className="gap-2">
+        <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+          Funded Projects Dashboard
+        </h1>
+        <Button asChild variant="outline" size="sm" className="gap-2 bg-white/10 border-purple-400/30 hover:bg-white/20">
           <Link href="/">
             <ArrowLeft className="h-4 w-4" /> Back to Home
           </Link>
@@ -64,17 +66,17 @@ export default function DashboardPage() {
         {fundedProjects.map((project) => {
           const percentFunded = Math.round((project.fundingReceived / project.fundingGoal) * 100);
 
-          let statusColor = "bg-blue-50 text-blue-700 border-blue-200";
+          let statusColor = "bg-blue-900/50 text-blue-300 border-blue-400/50";
           if (project.status === "Completed") {
-            statusColor = "bg-green-50 text-green-700 border-green-200";
+            statusColor = "bg-green-900/50 text-green-300 border-green-400/50";
           } else if (project.status === "Late Stage") {
-            statusColor = "bg-purple-50 text-purple-700 border-purple-200";
+            statusColor = "bg-purple-900/50 text-purple-300 border-purple-400/50";
           } else if (project.status === "Early Stage") {
-            statusColor = "bg-amber-50 text-amber-700 border-amber-200";
+            statusColor = "bg-amber-900/50 text-amber-300 border-amber-400/50";
           }
 
           return (
-            <Card key={project.id}>
+            <Card key={project.id} className="bg-white/10 backdrop-blur-md border border-purple-400/20 shadow-lg text-white">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <CardTitle>{project.title}</CardTitle>
@@ -82,24 +84,24 @@ export default function DashboardPage() {
                     {project.status}
                   </Badge>
                 </div>
-                <CardDescription>Project #{project.id}</CardDescription>
+                <CardDescription className="text-gray-400">Project #{project.id}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm">{project.description}</p>
+                <p className="text-sm text-gray-300">{project.description}</p>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span>Funding Progress</span>
-                    <span className="font-medium">{percentFunded}%</span>
+                    <span className="text-gray-300">Funding Progress</span>
+                    <span className="font-medium text-purple-300">{percentFunded}%</span>
                   </div>
-                  <Progress value={percentFunded} className="h-2" />
-                  <div className="flex justify-between text-xs text-muted-foreground">
+                  <Progress value={percentFunded} className="h-2 [&>div]:bg-purple-400" />
+                  <div className="flex justify-between text-xs text-gray-400">
                     <span>${project.fundingReceived.toLocaleString()}</span>
                     <span>${project.fundingGoal.toLocaleString()}</span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button variant="outline" size="sm" className="w-full">
+                <Button variant="outline" size="sm" className="w-full bg-white/10 border-purple-400/30 hover:bg-white/20">
                   View Project Details
                 </Button>
               </CardFooter>

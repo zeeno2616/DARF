@@ -78,11 +78,12 @@ export default function ProposalsPage() {
     }
   };
 
-
   return (
-    <div className="container mx-auto px-4 py-12 max-w-4xl">
-      <h1 className="text-3xl font-bold mb-2 text-center">Active Research Proposals</h1>
-      <p className="text-muted-foreground text-center mb-8">
+    <div className="container mx-auto px-4 py-12 max-w-4xl text-white">
+      <h1 className="text-4xl font-bold mb-2 text-center bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+        Active Research Proposals
+      </h1>
+      <p className="text-gray-300 text-center mb-8">
         Vote on proposals you believe should receive funding.
       </p>
 
@@ -92,28 +93,28 @@ export default function ProposalsPage() {
       {!isLoading && !error && (
         <div className="grid gap-6 md:grid-cols-2">
           {proposals.map((proposal) => (
-            <Card key={proposal.id} className="flex flex-col">
+            <Card key={proposal.id} className="bg-white/10 backdrop-blur-md border border-purple-400/20 shadow-lg text-white">
               <CardHeader>
                 <CardTitle>{proposal.title}</CardTitle>
-                <CardDescription>
+                <CardDescription className="text-gray-400">
                   Submitted on: {new Date(proposal.created_at).toLocaleDateString()}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex-grow">
-                <p className="text-muted-foreground mb-4">{proposal.description || "No description provided."}</p>
+                <p className="text-gray-300 mb-4">{proposal.description || "No description provided."}</p>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm font-medium text-primary">Votes</span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm font-medium text-purple-300">Votes</span>
+                  <span className="text-sm text-gray-400">
                     {proposal.vote_count} / {proposal.minimum_votes_required}
                   </span>
                 </div>
-                <Progress value={(proposal.vote_count / proposal.minimum_votes_required) * 100} />
+                <Progress value={(proposal.vote_count / proposal.minimum_votes_required) * 100} className="[&>div]:bg-purple-400" />
               </CardContent>
               <CardFooter>
                 <Button
                   onClick={() => handleVote(proposal.id)}
                   disabled={votedProposals.has(proposal.id)}
-                  className="w-full gap-2"
+                  className="w-full gap-2 bg-purple-600 hover:bg-purple-700 text-white font-bold transition-all duration-300 ease-in-out transform hover:scale-105"
                 >
                   <ThumbsUp className="h-4 w-4" />
                   {votedProposals.has(proposal.id) ? "Voted" : "Vote for this proposal"}
