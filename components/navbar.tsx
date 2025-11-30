@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "../lib/utils";
-import { useEffect, useState } from "react";
 import AuthButton from "./AuthButton";
+import ConnectWalletButton from './ConnectWalletButton';
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -39,6 +39,7 @@ export function Navbar() {
           ))}
         </nav>
         <div className="ml-auto flex items-center space-x-4">
+          <ConnectWalletButton />
           <AuthButton />
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import supabase from '../services/supabase';
+import { ethers } from 'ethers';
 
 // Helper function to insert milestones for a given project ID
 const insertMilestones = async (milestones: any[], project_id: string) => {
@@ -29,11 +30,12 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
   }
 
   try {
-    // We will treat this as a transaction.
-    // Supabase JS client doesn't have a traditional transaction block,
-    // so we handle it by performing sequential operations and cleaning up if one fails.
-    
-    // 1. Insert the main project
+    // 1. Generate a new Ethereum wallet for the project
+    const wallet = ethers.Wallet.createRandom();
+    const wallet_address = wallet.address;
+    const wallet_private_key = wallet.privateKey; // IMPORTANT: Secure this in a real app
+
+    // 2. Insert the main project with wallet details
     const { data: projectData, error: projectError } = await supabase
       .from('projects')
       .insert({
@@ -42,6 +44,8 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
         funding_goal: fundingGoal,
         creator_id,
         status: 'active', // Default status for new projects
+        wallet_address,
+        wallet_private_key,
       })
       .select('id')
       .single();
@@ -52,23 +56,20 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
 
     const newProjectId = projectData.id;
 
-    // 2. Insert the milestones
+    // 3. Insert the milestones
     if (milestones.length > 0) {
       await insertMilestones(milestones, newProjectId);
     }
 
-    // If everything is successful
-    res.status(201).json({ message: 'Project and milestones created successfully', projectId: newProjectId });
+    // If everything is successful, return the created project data (including the public wallet address)
+    res.status(201).json({ 
+      message: 'Project created successfully', 
+      projectId: newProjectId,
+      walletAddress: wallet_address 
+    });
 
   } catch (error: any) {
-    // If any step fails, the catch block is executed.
-    // It's good practice to also delete the project if milestone insertion fails.
-    // Note: The 'projectData' might be null if the first insert fails.
-    const createdProjectId = error.message.includes("projectData") ? null : error.message.split('projectId: ')[1];
-    if (createdProjectId) {
-      await supabase.from('projects').delete().eq('id', createdProjectId);
-    }
-    
+    // Basic error handling. A more robust implementation would clean up orphaned projects.
     res.status(500).json({ error: error.message });
   }
 };

@@ -1,54 +1,45 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
-
-// Mock data for funded projects
-const fundedProjects = [
-  {
-    id: 1,
-    title: "CRISPR Gene Therapy for Rare Diseases",
-    description:
-      "Developing targeted gene editing treatments for a range of rare genetic disorders using CRISPR-Cas9 technology.",
-    fundingGoal: 250000,
-    fundingReceived: 175000,
-    status: "In Progress",
-  },
-  {
-    id: 2,
-    title: "Fusion Energy Breakthrough Initiative",
-    description:
-      "Creating a new approach to nuclear fusion that could deliver clean, abundant energy with minimal radioactive waste.",
-    fundingGoal: 500000,
-    fundingReceived: 450000,
-    status: "Late Stage",
-  },
-  {
-    id: 3,
-    title: "Coral Reef Restoration Technology",
-    description:
-      "Engineering artificial coral structures with embedded probiotics to accelerate reef recovery in damaged marine ecosystems.",
-    fundingGoal: 120000,
-    fundingReceived: 120000,
-    status: "Completed",
-  },
-  {
-    id: 4,
-    title: "Carbon Capture Nanotechnology",
-    description:
-      "Developing nanomaterials that can efficiently extract CO2 directly from the atmosphere at scale and low cost.",
-    fundingGoal: 300000,
-    fundingReceived: 90000,
-    status: "Early Stage",
-  },
-];
+import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
+  const [projects, setProjects] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        setIsLoading(true);
+        const { data, error } = await supabase
+          .from('projects')
+          .select('*, users(username)'); // Fetching projects and usernames
+
+        if (error) {
+          throw new Error('Failed to fetch projects');
+        }
+
+        if (data) {
+          setProjects(data);
+        }
+      } catch (error: any) {
+        setError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, [supabase]);
+
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl text-white">
       <div className="flex items-center justify-between mb-8">
@@ -62,9 +53,13 @@ export default function DashboardPage() {
         </Button>
       </div>
 
+      {isLoading && <p>Loading projects...</p>}
+      {error && <p>Error: {error}</p>}
+
+      {!isLoading && !error && (
       <div className="grid gap-6 md:grid-cols-2">
-        {fundedProjects.map((project) => {
-          const percentFunded = Math.round((project.fundingReceived / project.fundingGoal) * 100);
+          {projects.map((project) => {
+            const percentFunded = Math.round((project.funding_received / project.funding_goal) * 100);
 
           let statusColor = "bg-blue-900/50 text-blue-300 border-blue-400/50";
           if (project.status === "Completed") {
@@ -84,23 +79,21 @@ export default function DashboardPage() {
                     {project.status}
                   </Badge>
                 </div>
-                <CardDescription className="text-gray-400">Project #{project.id}</CardDescription>
+                  <CardDescription className="text-gray-400">Project #{project.id} by {project.users?.username || 'Unknown'}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-gray-300">{project.description}</p>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-300">Funding Progress</span>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-300">Funding Progress</span>
                     <span className="font-medium text-purple-300">{percentFunded}%</span>
                   </div>
                   <Progress value={percentFunded} className="h-2 [&>div]:bg-purple-400" />
                   <div className="flex justify-between text-xs text-gray-400">
-                    <span>${project.fundingReceived.toLocaleString()}</span>
-                    <span>${project.fundingGoal.toLocaleString()}</span>
+                    <span>${project.funding_received?.toLocaleString()}</span>
+                    <span>${project.funding_goal?.toLocaleString()}</span>
                   </div>
-                </div>
-              </CardContent>
-              <CardFooter>
+                </CardContent>
+                <CardFooter>
                 <Button variant="outline" size="sm" className="w-full bg-white/10 border-purple-400/30 hover:bg-white/20">
                   View Project Details
                 </Button>
@@ -109,6 +102,8 @@ export default function DashboardPage() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }
+

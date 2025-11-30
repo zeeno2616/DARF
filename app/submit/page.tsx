@@ -69,11 +69,12 @@ export default function SubmitProposalPage() {
     e.preventDefault();
     setError(null);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { data } = await supabase.auth.getSession();
+    if (!data?.session) {
       setError("You must be logged in to create a project.");
       return;
     }
+    const user = data.session.user;
 
     const creator_id = user.id;
 

@@ -53,12 +53,18 @@ export default function AuthButton() {
   }, [supabase.auth]);
 
   const handleLogin = async () => {
-    await supabase.auth.signInWithOAuth({
+    console.log('Attempting to sign in with Discord...');
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
       options: {
         redirectTo: `${location.origin}/auth/callback`,
       },
     });
+
+    console.log('Supabase signInWithOAuth response:', { data, error });
+    if (error) {
+      console.error('Error during signInWithOAuth:', error.message);
+    }
   };
 
   const handleLogout = async () => {
