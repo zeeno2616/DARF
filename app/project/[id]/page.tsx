@@ -8,6 +8,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import FundingDetails from './FundingDetails'; // Import the new client component
+import MilestoneTimeline from './MilestoneTimeline'; // Import the timeline
+
+// Define a type for a single milestone
+type Milestone = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+};
 
 // Define a type for our project data for better type safety
 type Project = {
@@ -20,6 +29,7 @@ type Project = {
   users: {
     username: string;
   } | null; // User can be null
+  milestones: Milestone[]; // Add milestones array
 };
 
 type ProjectDetailPageProps = {
@@ -33,7 +43,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
   const { data: project, error } = await supabase
     .from('projects')
-    .select('*, users(username)')
+    .select('*, users(username), milestones(*)') // Fetch milestones here
     .eq('id', id)
     .single();
 
@@ -76,6 +86,12 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         <div className="md:col-span-1">
           <FundingDetails project={typedProject} />
         </div>
+      </div>
+
+      {/* Milestone Timeline Section */}
+      <div className="mt-12">
+        <h2 className="text-3xl font-bold text-center mb-4">Project Roadmap</h2>
+        <MilestoneTimeline milestones={typedProject.milestones} />
       </div>
     </div>
   );
