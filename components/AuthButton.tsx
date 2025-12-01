@@ -7,7 +7,7 @@ import { User, AuthChangeEvent, Session } from '@supabase/supabase-js';
 
 export default function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
-  const supabase = createSupabaseClient();
+  const [supabase] = useState(() => createSupabaseClient());
 
   useEffect(() => {
     const getOrCreateProfile = async (session: Session) => {
@@ -36,7 +36,7 @@ export default function AuthButton() {
         const currentUser = session?.user ?? null;
         setUser(currentUser);
 
-        if (_event === 'SIGNED_IN' && session) {
+        if (_event === 'SIGNED_in' && session) {
           getOrCreateProfile(session);
         }
       }
@@ -50,7 +50,7 @@ export default function AuthButton() {
     });
 
     return () => subscription.unsubscribe();
-  }, [supabase.auth]);
+  }, [supabase]);
 
   const handleLogin = async () => {
     console.log('Attempting to sign in with Discord...');

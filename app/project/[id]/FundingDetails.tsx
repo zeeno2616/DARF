@@ -2,11 +2,17 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useBalance } from 'wagmi';
+import { 
+  useBalance, 
+  useSendTransaction, 
+  useWaitForTransactionReceipt 
+} from 'wagmi';
+import { parseEther } from 'viem';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Copy } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 // Define the type for the project prop, matching the data structure from the server
 type Project = {
@@ -15,7 +21,7 @@ type Project = {
   description: string;
   funding_goal: number;
   funding_received: number;
-  wallet_address: `0x${string}`;
+  wallet_address?: `0x${string}`;
 };
 
 interface FundingDetailsProps {
@@ -24,12 +30,26 @@ interface FundingDetailsProps {
 
 export default function FundingDetails({ project }: FundingDetailsProps) {
   const [isCopied, setIsCopied] = useState(false);
+  const [amount, setAmount] = useState('');
   const hasAddress = !!project.wallet_address;
 
   // Fetch wallet balance only if the address is valid
   const { data: balance, isLoading: isBalanceLoading } = useBalance({
     address: project.wallet_address,
-    enabled: hasAddress, // Only fetch if the address is not null/undefined
+  });
+  
+  const { 
+    data: hash, 
+    isPending: isSendPending, 
+    sendTransaction, 
+    error 
+  } = useSendTransaction();
+
+  const { 
+    isLoading: isConfirming, 
+    isSuccess: isConfirmed 
+  } = useWaitForTransactionReceipt({ 
+    hash, 
   });
 
   // Handle copying the wallet address
@@ -37,8 +57,15 @@ export default function FundingDetails({ project }: FundingDetailsProps) {
     if (hasAddress) {
       navigator.clipboard.writeText(project.wallet_address!);
       setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000); // Reset after 2 seconds
+      setTimeout(() => setIsCopied(false), 2000);
     }
+  };
+  
+  const handleFundProject = async () => {
+    if (!amount || !hasAddress) return;
+    
+    const value = parseEther(amount);
+    sendTransaction({ to: project.wallet_address!, value });
   };
 
   const percentFunded = project.funding_goal > 0 ? Math.round((project.funding_received / project.funding_goal) * 100) : 0;
@@ -88,10 +115,47 @@ export default function FundingDetails({ project }: FundingDetailsProps) {
           {isCopied && <p className="text-xs text-green-400 text-center">Address copied!</p>}
         </div>
 
-        {/* Funding Button */}
-        <Button className="w-full bg-purple-600 hover:bg-purple-700 font-bold" disabled={!hasAddress}>
-          Fund Project
-        </Button>
+        {/* Funding Input & Button */}
+        <div className="space-y-3 pt-2">
+          <div className="space-y-1">
+            <label htmlFor="amount" className="text-sm font-medium">Amount (ETH)</label>
+            <Input 
+              id="amount" 
+              type="number"
+              placeholder="0.05"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="bg-black/30 border-purple-400/30 text-white placeholder:text-gray-500"
+              disabled={!hasAddress || isSendPending}
+            />
+          </div>
+          <Button 
+            onClick={handleFundProject} 
+            className="w-full bg-purple-600 hover-bg-purple-700 font-bold" 
+            disabled={!hasAddress || isSendPending || !amount}
+          >
+            {isSendPending ? 'Confirming in wallet...' : 'Fund Project'}
+          </Button>
+          
+          {isConfirming && <div className="text-xs text-amber-400 text-center">Waiting for confirmation...</div>}
+          
+          {isConfirmed && (
+            <div className="text-xs text-green-400 text-center">
+              <p>Transaction confirmed!</p>
+              {hash && 
+                <a href={`https://etherscan.io/tx/${hash}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-green-300">
+                  View on Etherscan
+                </a>
+              }
+            </div>
+          )}
+          
+          {error && (
+            <div className="text-xs text-red-400 text-center break-words">
+              <p>Error: {error.message}</p>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

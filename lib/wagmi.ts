@@ -1,6 +1,6 @@
 // lib/wagmi.ts
 import { createConfig, http } from 'wagmi';
-import { mainnet } from 'wagmi/chains';
+import { mainnet, sepolia } from 'wagmi/chains';
 import { injected } from '@wagmi/connectors';
 
 // Get the RPC URL from environment variables.
@@ -12,12 +12,13 @@ if (!rpcUrl) {
 }
 
 export const wagmiConfig = createConfig({
-  chains: [mainnet],
+  chains: [mainnet, sepolia], // Using both mainnet and sepolia for flexibility
   connectors: [
-    injected(), // This is the connector for MetaMask
+    injected(), // This is the modern, preferred connector for browser wallets like MetaMask
   ],
   transports: {
     [mainnet.id]: http(rpcUrl),
+    [sepolia.id]: http(rpcUrl), // Your RPC URL must support the chains you configure here
   },
   ssr: true, // This is important for Next.js App Router
 });
