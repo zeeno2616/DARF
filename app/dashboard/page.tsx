@@ -6,7 +6,6 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server'; // Switched to server client
-import { cookies } from 'next/headers';
 
 // Re-enable caching
 export const revalidate = 60; // Re-fetch data every 60 seconds

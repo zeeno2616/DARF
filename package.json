@@ -3,9 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm-run-all --parallel dev:frontend dev:backend",
-    "dev:frontend": "next dev",
-    "dev:backend": "nodemon --watch 'backend/**/*.ts' --exec ts-node --project backend/tsconfig.json backend/index.ts",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -23,6 +21,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "dotenv-cli": "^11.0.0",
+    "ethers": "^6.15.0",
     "express": "^5.1.0",
     "lucide-react": "^0.542.0",
     "next": "15.5.2",

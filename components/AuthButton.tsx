@@ -10,17 +10,17 @@ export default function AuthButton() {
   const [supabase] = useState(() => createSupabaseClient());
 
   useEffect(() => {
-    const getOrCreateProfile = async (session: Session) => {
+    const getOrCreateProfile = async () => {
       try {
-        const response = await fetch('/api/user/profile', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-          },
-        });
+        // Fetch from the new relative API route.
+        // The browser automatically sends the Supabase auth cookie.
+        const response = await fetch('/api/user/profile');
 
         if (!response.ok) {
-          throw new Error('Failed to get or create profile.');
+          // If the profile doesn't exist yet, this might return a 404, which is okay.
+          // You can decide if you want to create it here or handle it elsewhere.
+          console.log(`Profile fetch failed with status: ${response.status}`);
+          return;
         }
 
         const profile = await response.json();
@@ -36,8 +36,8 @@ export default function AuthButton() {
         const currentUser = session?.user ?? null;
         setUser(currentUser);
 
-        if (_event === 'SIGNED_in' && session) {
-          getOrCreateProfile(session);
+        if (_event === 'SIGNED_IN' && session) {
+          getOrCreateProfile();
         }
       }
     );
@@ -45,7 +45,7 @@ export default function AuthButton() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session) {
-        getOrCreateProfile(session);
+        getOrCreateProfile();
       }
     });
 
