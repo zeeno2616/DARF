@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2, Circle, Check, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
+import { createSupabaseClient } from "@/lib/supabase/client";
 
 const steps = [
   { id: "01", name: "Details", fields: ["title", "description"] },
@@ -27,7 +27,7 @@ export default function SubmitProposalPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const supabase = createClient();
+  const supabase = createSupabaseClient();
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {

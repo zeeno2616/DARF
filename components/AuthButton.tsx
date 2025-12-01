@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { createSupabaseClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { User, AuthChangeEvent, Session } from '@supabase/supabase-js';
 
 export default function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
-  const supabase = createClient();
+  const supabase = createSupabaseClient();
 
   useEffect(() => {
     const getOrCreateProfile = async (session: Session) => {
