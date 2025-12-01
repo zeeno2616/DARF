@@ -3,7 +3,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 export function createClient() {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
 
   // These variables are only available on the server and are NOT exposed to the browser.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;

@@ -1,50 +1,34 @@
-"use client";
+import React from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server'; // Switched to server client
+import { cookies } from 'next/headers';
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft } from "lucide-react";
-import { createSupabaseClient } from "@/lib/supabase/client";
+// Re-enable caching
+export const revalidate = 60; // Re-fetch data every 60 seconds
 
-export default function DashboardPage() {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [supabase] = useState(() => createSupabaseClient());
+// The page is now an async Server Component
+export default async function DashboardPage() {
+  const supabase = createClient();
 
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        setIsLoading(true);
-        const { data, error } = await supabase
-          .from('projects')
-          .select('*, users(username)'); // Fetching projects and usernames
+  const { data: projects, error } = await supabase
+    .from('projects')
+    .select('*, users(username)');
 
-        if (error) {
-          throw new Error('Failed to fetch projects');
-        }
-
-        if (data) {
-          setProjects(data);
-        }
-      } catch (error: any) {
-        setError(error.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProjects();
-  }, [supabase]);
+  if (error) {
+    // A simple error display for server components
+    return <div className="container mx-auto px-4 py-12 text-center text-red-400">Error: {error.message}</div>;
+  }
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl text-white">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
-          Funded Projects Dashboard
+        <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-600">
+          Projects Dashboard
         </h1>
         <Button asChild variant="outline" size="sm" className="gap-2 bg-white/10 border-purple-400/30 hover:bg-white/20">
           <Link href="/">
@@ -53,13 +37,9 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      {isLoading && <p>Loading projects...</p>}
-      {error && <p>Error: {error}</p>}
-
-      {!isLoading && !error && (
       <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((project) => {
-            const percentFunded = Math.round((project.funding_received / project.funding_goal) * 100);
+        {projects?.map((project) => {
+          const percentFunded = project.funding_goal > 0 ? Math.round((project.funding_received / project.funding_goal) * 100) : 0;
 
           let statusColor = "bg-blue-900/50 text-blue-300 border-blue-400/50";
           if (project.status === "Completed") {
@@ -71,18 +51,21 @@ export default function DashboardPage() {
           }
 
           return (
-            <Card key={project.id} className="bg-white/10 backdrop-blur-md border border-purple-400/20 shadow-lg text-white">
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <CardTitle>{project.title}</CardTitle>
-                  <Badge className={`ml-2 ${statusColor}`} variant="outline">
-                    {project.status}
-                  </Badge>
-                </div>
-                  <CardDescription className="text-gray-400">Project #{project.id} by {project.users?.username || 'Unknown'}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-gray-300">{project.description}</p>
+            <Link href={`/project/${project.id}`} key={project.id} className="block hover:scale-105 transition-transform duration-200">
+              <Card className="bg-white/10 backdrop-blur-md border border-purple-400/20 shadow-lg text-white h-full flex flex-col">
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <CardTitle className="line-clamp-1">{project.title}</CardTitle>
+                    <Badge className={`ml-2 shrink-0 ${statusColor}`} variant="outline">
+                      {project.status}
+                    </Badge>
+                  </div>
+                  <CardDescription className="text-gray-400">
+                    Created by {project.users?.username || 'Unknown'}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 grow">
+                  <p className="text-sm text-gray-300 line-clamp-2">{project.description}</p>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-300">Funding Progress</span>
                     <span className="font-medium text-purple-300">{percentFunded}%</span>
@@ -94,15 +77,15 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                <Button variant="outline" size="sm" className="w-full bg-white/10 border-purple-400/30 hover:bg-white/20">
-                  View Project Details
-                </Button>
-              </CardFooter>
-            </Card>
+                  <div className="w-full bg-white/10 border border-purple-400/30 text-center py-2 rounded-md hover:bg-white/20 text-sm font-semibold">
+                    View Details
+                  </div>
+                </CardFooter>
+              </Card>
+            </Link>
           );
         })}
       </div>
-      )}
     </div>
   );
 }

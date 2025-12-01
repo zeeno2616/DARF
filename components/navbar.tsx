@@ -10,7 +10,6 @@ import ConnectWalletButton from './ConnectWalletButton';
 const navItems = [
   { name: "Home", href: "/" },
   { name: "Submit Proposal", href: "/submit" },
-  { name: "Proposals", href: "/proposals" },
   { name: "Dashboard", href: "/dashboard" },
 ];
 
