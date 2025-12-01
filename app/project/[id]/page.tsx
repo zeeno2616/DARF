@@ -23,17 +23,18 @@ type Project = {
 };
 
 type ProjectDetailPageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 // This page is now an async Server Component
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const supabase = createClient();
+  const { id } = await params;
 
   const { data: project, error } = await supabase
     .from('projects')
     .select('*, users(username)')
-    .eq('id', params.id)
+    .eq('id', id)
     .single();
 
   // If the project is not found, show a 404 page
