@@ -52,6 +52,10 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     notFound();
   }
   
+  // --- TEMPORARY DEBUGGING ---
+  console.log('Project data from Supabase:', JSON.stringify(project, null, 2));
+  // -------------------------
+
   // The type from Supabase might be broader, so we cast it here after checking for existence
   const typedProject: Project = project as Project;
 
