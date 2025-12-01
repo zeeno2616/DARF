@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CheckCircle2, Circle, Check, Trash2 } from "lucide-react";
+import { CheckCircle2, Check, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createSupabaseClient } from "@/lib/supabase/client";
 
@@ -85,7 +85,7 @@ export default function SubmitProposalPage() {
     };
 
     try {
-      const response = await fetch("http://localhost:3001/api/projects", {
+      const response = await fetch("/api/projects", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

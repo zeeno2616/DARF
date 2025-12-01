@@ -24,7 +24,7 @@ export default function ProposalsPage() {
   const fetchProposals = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch("http://localhost:3001/api/proposals");
+      const response = await fetch("/api/proposals");
       if (!response.ok) {
         throw new Error("Failed to fetch proposals");
       }
@@ -49,7 +49,7 @@ export default function ProposalsPage() {
     const user_id = "123e4567-e89b-12d3-a456-426614174000";
 
     try {
-      const response = await fetch(`http://localhost:3001/api/proposals/${proposalId}/vote`, {
+      const response = await fetch(`/api/proposals/${proposalId}/vote`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
