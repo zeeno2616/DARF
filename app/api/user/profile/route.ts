@@ -1,11 +1,9 @@
 // app/api/user/profile/route.ts
 import { type NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
 
 export async function GET(request: NextRequest) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
+  const supabase = createClient();
 
   try {
     // The `getUser` method automatically reads the auth cookie and validates the session.
@@ -34,7 +32,8 @@ export async function GET(request: NextRequest) {
     // Return the found profile
     return NextResponse.json(profile);
 
-  } catch (error: any) {
-    return NextResponse.json({ error: `Internal Server Error: ${error.message}` }, { status: 500 });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
+    return NextResponse.json({ error: `Internal Server Error: ${errorMessage}` }, { status: 500 });
   }
 }
