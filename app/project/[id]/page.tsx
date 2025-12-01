@@ -22,8 +22,12 @@ type Project = {
   } | null; // User can be null
 };
 
+type ProjectDetailPageProps = {
+  params: { id: string };
+};
+
 // This page is now an async Server Component
-export default async function ProjectDetailPage({ params }: { params: { id: string } }) {
+export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const supabase = createClient();
 
   const { data: project, error } = await supabase

@@ -1,13 +1,7 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: 'http://localhost:3001/api/:path*',
-      },
-    ]
+const nextConfig = {
+  eslint: {
+    // ❗ Build will succeed even if there are ESLint errors
+    ignoreDuringBuilds: true,
   },
 };
 

@@ -10,6 +10,19 @@ import { createClient } from '@/lib/supabase/server'; // Switched to server clie
 // Re-enable caching
 export const revalidate = 60; // Re-fetch data every 60 seconds
 
+// Define a type for the project data
+type Project = {
+  id: string;
+  title: string;
+  description: string;
+  funding_goal: number;
+  funding_received: number;
+  status: string;
+  users: {
+    username: string;
+  } | null;
+};
+
 // The page is now an async Server Component
 export default async function DashboardPage() {
   const supabase = createClient();
@@ -37,7 +50,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {projects?.map((project) => {
+        {(projects as Project[])?.map((project) => {
           const percentFunded = project.funding_goal > 0 ? Math.round((project.funding_received / project.funding_goal) * 100) : 0;
 
           let statusColor = "bg-blue-900/50 text-blue-300 border-blue-400/50";
